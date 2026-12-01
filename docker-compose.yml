@@ -1,0 +1,61 @@
+services:
+  db:
+    image: postgres:16-alpine
+    container_name: studio-ai-db
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: photo_studio
+      POSTGRES_USER: studio_user
+      POSTGRES_PASSWORD: studio_local_password
+    ports:
+      - "5439:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U studio_user -d photo_studio"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  server:
+    build:
+      context: ./server
+      dockerfile: Dockerfile
+    container_name: studio-ai-server
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    ports:
+      - "8009:8009"
+    environment:
+      APP_NAME: studio-ai
+      PORT: "8009"
+      OPENAI_API_KEY: "${OPENAI_API_KEY:-}"
+      OPENAI_IMAGE_MODEL: "${OPENAI_IMAGE_MODEL:-gpt-image-1.5}"
+      DATABASE_URL: "postgresql+asyncpg://studio_user:studio_local_password@db:5432/photo_studio"
+      CORS_ORIGINS: "http://localhost:3004,http://127.0.0.1:3004"
+      STORAGE_DIR: "/app/storage"
+      MAX_BATCH_CONCURRENCY: "3"
+    volumes:
+      - ./server/storage:/app/storage
+
+  web:
+    build:
+      context: ./web
+      dockerfile: Dockerfile
+      args:
+        NEXT_PUBLIC_API_URL: "http://localhost:8009"
+    container_name: studio-ai-web
+    restart: unless-stopped
+    depends_on:
+      - server
+    ports:
+      - "3004:3004"
+    environment:
+      NEXT_PUBLIC_API_URL: "http://localhost:8009"
+      PORT: "3004"
+      HOSTNAME: "0.0.0.0"
+
+volumes:
+  postgres_data:

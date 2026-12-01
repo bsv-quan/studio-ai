@@ -1,0 +1,471 @@
+@import "tailwindcss";
+
+:root {
+  color-scheme: dark;
+  interpolate-size: allow-keywords;
+
+  /* Studio Darkroom Surface Tokens (Enhanced Contrast) */
+  --bg-void: #07080a;
+  --bg-studio: #0b0d11;
+  --bg-panel: #13161c;
+  --bg-panel-elevated: #1b1f29;
+  --bg-control: #232836;
+  --border-subtle: #31394a;
+  --border-strong: #47536b;
+
+  /* High-Contrast Studio Accents (Leica Brass Amber + Electric AI Cyan) */
+  --accent-primary: #f5a623;
+  --accent-primary-hover: #ffb938;
+  --accent-on-primary: #0b0c0e;
+  --accent-ai: #22d3ee;
+  --accent-ai-soft: rgba(34, 211, 238, 0.16);
+
+  /* Typography Contrast Tokens (WCAG AA+ >= 6.4:1 on dark surfaces) */
+  --text-primary: #f8fafc;
+  --text-secondary: #cbd5e1;
+  --text-muted: #98a4b8;
+
+  /* Scrollbar Tokens (>= 3:1 thumb contrast against track) */
+  --scrollbar-thumb: #58657d;
+  --scrollbar-track: #13161c;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  height: 100%;
+  background-color: var(--bg-studio);
+  color: var(--text-primary);
+  accent-color: var(--accent-primary);
+  font-family: var(--font-inter), system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  overscroll-behavior: none;
+}
+
+/* Prevent iOS Safari auto-zoom on focused form inputs */
+input[type="text"],
+input[type="search"],
+textarea,
+select {
+  font-size: 16px;
+}
+
+@media (min-width: 768px) {
+  input[type="text"],
+  input[type="search"],
+  textarea,
+  select {
+    font-size: 13px;
+  }
+}
+
+.font-mono-tech {
+  font-family: var(--font-jetbrains), ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Typographic polish (form-factor-adaptation) */
+h1,
+h2,
+h3 {
+  text-wrap: balance;
+}
+
+p {
+  text-wrap: pretty;
+}
+
+/* Safe-area utility for edge-to-edge mobile web apps */
+.safe-pt {
+  padding-top: env(safe-area-inset-top, 0px);
+}
+
+/* Hide horizontal scrollbar on compact single-row mobile toolbars while preserving touch swipe */
+.no-scrollbar {
+  scrollbar-width: none;
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+/* Darkroom subtle checkerboard / calibration backdrop */
+.darkroom-stage-bg {
+  background-color: var(--bg-void);
+  background-image:
+    radial-gradient(circle at 50% 40%, rgba(245, 166, 35, 0.04), transparent 55%),
+    radial-gradient(rgba(255, 255, 255, 0.05) 1px, transparent 1px);
+  background-size: 100% 100%, 20px 20px;
+}
+
+/* Standard thin scrollbars with compliant legacy WebKit fallback */
+.studio-scroll {
+  scrollbar-color: var(--scrollbar-thumb) var(--scrollbar-track);
+  scrollbar-width: thin;
+  overscroll-behavior-y: contain;
+  scroll-padding-bottom: 1.5rem;
+}
+
+/* Scrollability Affordance Shadows (scroll-state container query + scroll-driven & solid-bg fallbacks) */
+.studio-scroll-shadows {
+  --scroller-surface: #121418;
+  container-type: scroll-state;
+}
+
+.studio-scroll-shadows::before,
+.studio-scroll-shadows::after {
+  content: "";
+  display: block;
+  position: sticky;
+  block-size: 0.85rem;
+  z-index: 5;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.2s ease;
+}
+
+.studio-scroll-shadows::before {
+  inset-block-start: 0;
+  margin-block-end: -0.85rem;
+  background: radial-gradient(farthest-side at 50% 0, rgb(0 0 0 / 0.45), transparent);
+}
+
+.studio-scroll-shadows::after {
+  inset-block-end: 0;
+  margin-block-start: -0.85rem;
+  background: radial-gradient(farthest-side at 50% 100%, rgb(0 0 0 / 0.5), transparent);
+}
+
+@container scroll-state(scrollable: block-start) {
+  .studio-scroll-shadows::before {
+    opacity: 1;
+  }
+}
+
+@container scroll-state(scrollable: block-end) {
+  .studio-scroll-shadows::after {
+    opacity: 1;
+  }
+}
+
+@supports not (container-type: scroll-state) {
+  .studio-scroll-shadows::before,
+  .studio-scroll-shadows::after {
+    animation: studio-scroll-shadow linear both;
+    animation-timeline: scroll();
+  }
+
+  .studio-scroll-shadows::before {
+    animation-range: 0 2rem;
+  }
+
+  .studio-scroll-shadows::after {
+    animation-direction: reverse;
+    animation-range: calc(100% - 2rem) 100%;
+  }
+}
+
+@keyframes studio-scroll-shadow {
+  to {
+    opacity: 1;
+  }
+}
+
+@supports not ((container-type: scroll-state) or (animation-timeline: scroll())) {
+  .studio-scroll-shadows {
+    background:
+      linear-gradient(var(--scroller-surface) 30%, transparent) top / 100% 2.25rem no-repeat local,
+      linear-gradient(transparent, var(--scroller-surface) 70%) bottom / 100% 2.25rem no-repeat local,
+      radial-gradient(farthest-side at 50% 0, rgb(0 0 0 / 0.42), transparent) top / 100% 0.8rem no-repeat,
+      radial-gradient(farthest-side at 50% 100%, rgb(0 0 0 / 0.48), transparent) bottom / 100% 0.8rem no-repeat,
+      var(--scroller-surface);
+  }
+}
+
+@supports not (scrollbar-color: auto) {
+  .studio-scroll {
+    scrollbar-width: auto;
+  }
+
+  .studio-scroll::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+  }
+
+  .studio-scroll::-webkit-scrollbar-thumb {
+    background: var(--scrollbar-thumb);
+    border-radius: 999px;
+  }
+
+  .studio-scroll::-webkit-scrollbar-track {
+    background: var(--scrollbar-track);
+  }
+}
+
+/* Precision Lightroom-style native range slider */
+input[type="range"].studio-slider {
+  --slider-track-size: 4px;
+  --slider-thumb-size: 14px;
+  --slider-track-radius: 999px;
+  --slider-thumb-radius: 999px;
+  --slider-track-color: #343b4b;
+  --slider-fill-color: var(--accent-primary);
+  --slider-thumb-color: #f8fafc;
+  --slider-direction: to right;
+  --attr-min: 0;
+  --attr-max: 100;
+  --control-value: 50;
+  --slider-progress: calc(
+    progress(var(--control-value), var(--attr-min), var(--attr-max)) * 100%
+  );
+
+  appearance: none;
+  -webkit-appearance: none;
+  inline-size: 100%;
+  block-size: 28px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  cursor: pointer;
+  touch-action: pan-y;
+}
+
+/* Touch-screen coarse pointer comfort: bigger slider thumb & easier grab target */
+@media (pointer: coarse) {
+  input[type="range"].studio-slider {
+    --slider-track-size: 5px;
+    --slider-thumb-size: 20px;
+    block-size: 36px;
+  }
+}
+
+@supports not (opacity: progress(1, 0, 100)) {
+  input[type="range"].studio-slider {
+    --slider-progress: calc(
+      (var(--control-value) - var(--attr-min)) /
+      (var(--attr-max) - var(--attr-min)) * 100%
+    );
+  }
+}
+
+/* WebKit / Blink track & thumb (never comma-combined with Firefox) */
+input[type="range"].studio-slider::-webkit-slider-runnable-track {
+  block-size: var(--slider-track-size);
+  border: 0;
+  border-radius: var(--slider-track-radius);
+  background: linear-gradient(
+    var(--slider-direction),
+    var(--slider-fill-color) var(--slider-progress),
+    var(--slider-track-color) var(--slider-progress)
+  );
+}
+
+input[type="range"].studio-slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  inline-size: var(--slider-thumb-size);
+  block-size: var(--slider-thumb-size);
+  margin-block-start: calc(
+    (var(--slider-track-size) - var(--slider-thumb-size)) / 2
+  );
+  border: 2px solid var(--accent-primary);
+  border-radius: var(--slider-thumb-radius);
+  background: var(--slider-thumb-color);
+  box-shadow: 0 1px 6px rgba(0, 0, 0, 0.7);
+  transition: transform 120ms ease, background-color 120ms ease;
+}
+
+input[type="range"].studio-slider:hover::-webkit-slider-thumb {
+  transform: scale(1.12);
+}
+
+/* Firefox track, progress, & thumb */
+input[type="range"].studio-slider::-moz-range-track {
+  block-size: var(--slider-track-size);
+  border: 0;
+  border-radius: var(--slider-track-radius);
+  background: var(--slider-track-color);
+}
+
+input[type="range"].studio-slider::-moz-range-progress {
+  block-size: var(--slider-track-size);
+  border-radius: var(--slider-track-radius);
+  background: var(--slider-fill-color);
+}
+
+input[type="range"].studio-slider::-moz-range-thumb {
+  inline-size: var(--slider-thumb-size);
+  block-size: var(--slider-thumb-size);
+  border: 2px solid var(--accent-primary);
+  border-radius: var(--slider-thumb-radius);
+  background: var(--slider-thumb-color);
+  box-shadow: 0 1px 6px rgba(0, 0, 0, 0.7);
+}
+
+input[type="range"].studio-slider:focus-visible {
+  outline: 2px solid var(--accent-primary);
+  outline-offset: 2px;
+  border-radius: 6px;
+}
+
+/* Native <details> Studio Accordion with intrinsic-size animation */
+details.studio-accordion {
+  border: 1px solid var(--border-subtle);
+  border-radius: 0.75rem;
+  background-color: #191d26;
+  overflow: hidden;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.25);
+}
+
+details.studio-accordion > summary {
+  list-style: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  padding: 0.7rem 0.8rem;
+  cursor: pointer;
+  user-select: none;
+  transition: background-color 140ms ease;
+}
+
+details.studio-accordion > summary::-webkit-details-marker {
+  display: none;
+}
+
+details.studio-accordion > summary:hover {
+  background-color: rgba(255, 255, 255, 0.06);
+}
+
+details.studio-accordion > summary:focus-visible {
+  outline: 2px solid var(--accent-primary);
+  outline-offset: -2px;
+  border-radius: 0.7rem;
+}
+
+details.studio-accordion > summary .accordion-chevron {
+  transition: transform 180ms ease;
+  transform: rotate(-90deg);
+}
+
+details.studio-accordion[open] > summary .accordion-chevron {
+  transform: rotate(0deg);
+}
+
+details.studio-accordion::details-content {
+  interpolate-size: allow-keywords;
+  overflow: clip;
+  contain: layout;
+}
+
+details.studio-accordion:not([open])::details-content {
+  block-size: 0;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  details.studio-accordion::details-content {
+    transition: block-size, content-visibility, display;
+    transition-duration: 0.24s;
+    transition-timing-function: ease-in-out;
+    transition-behavior: allow-discrete;
+  }
+}
+
+/* Native Modal <dialog> with compliant scroll containment & backdrop */
+dialog.studio-dialog {
+  margin: auto;
+  padding: 0;
+  border: 1px solid var(--border-strong);
+  border-radius: 1rem;
+  background-color: #121418;
+  color: var(--text-primary);
+  box-shadow: 0 28px 80px rgba(0, 0, 0, 0.78);
+  max-width: min(460px, calc(100vw - 24px));
+  width: 100%;
+  max-height: calc(100dvh - 32px);
+}
+
+dialog.studio-dialog[open] {
+  display: flex;
+  flex-direction: column;
+}
+
+dialog.studio-dialog:modal {
+  overscroll-behavior: contain;
+}
+
+dialog.studio-dialog::backdrop {
+  background-color: rgba(4, 6, 9, 0.76);
+  backdrop-filter: blur(4px);
+  overflow: hidden;
+  overscroll-behavior: contain;
+}
+
+/* Respect reduced motion preferences */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* Native Popover Mobile Actions Menu with Viewport-Aware Anchor Positioning & Fallback */
+[popover].studio-mobile-actions-popover {
+  border: 1px solid var(--border-strong);
+  border-radius: 0.875rem;
+  background-color: #141821;
+  color: var(--text-primary);
+  box-shadow: 0 22px 60px rgba(0, 0, 0, 0.78);
+  padding: 0.375rem;
+  width: min(236px, calc(100vw - 20px));
+  transform-origin: top right;
+}
+
+@supports (position-area: block-end) {
+  [popover].studio-mobile-actions-popover {
+    inset: auto;
+    margin: 0.375rem 0 0 0;
+    position-area: block-end span-inline-start;
+    position-try-fallbacks: flip-block, flip-inline, flip-block flip-inline;
+  }
+}
+
+@supports not (position-area: block-end) {
+  [popover].studio-mobile-actions-popover {
+    position: fixed;
+    inset: auto;
+    margin: 0;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  [popover].studio-mobile-actions-popover:is(:popover-open, .\:popover-open) {
+    animation: studio-popover-fade 140ms ease-out both;
+    animation:
+      studio-popover-grow 220ms linear(0, 0.52 18%, 1.05 42%, 0.99 68%, 1) both,
+      studio-popover-fade 140ms ease-out both;
+  }
+}
+
+@keyframes studio-popover-grow {
+  from {
+    scale: 0.92;
+  }
+}
+
+@keyframes studio-popover-fade {
+  from {
+    opacity: 0;
+  }
+}

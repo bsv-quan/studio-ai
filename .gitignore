@@ -1,0 +1,25 @@
+# Secrets
+.env
+.env.local
+.env.*.local
+
+# Node / Next.js
+web/node_modules/
+web/.next/
+web/out/
+
+# Python
+server/__pycache__/
+server/**/__pycache__/
+server/.venv/
+server/venv/
+*.pyc
+
+# Local generated media
+server/storage/uploads/*
+!server/storage/uploads/.gitkeep
+server/storage/outputs/*
+!server/storage/outputs/.gitkeep
+
+# OS
+.DS_Store
