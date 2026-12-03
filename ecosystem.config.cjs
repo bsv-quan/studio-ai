@@ -4,7 +4,7 @@ module.exports = {
       name: "studio-ai-server",
       cwd: "./server",
       script: "./.venv/bin/uvicorn",
-      args: "app.main:app --host 0.0.0.0 --port 8009 --workers 2",
+      args: "app.main:app --host 0.0.0.0 --port 8009 --workers 2 --env-file .env",
       interpreter: "none",
       autorestart: true,
       watch: false,
