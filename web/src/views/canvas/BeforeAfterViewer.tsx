@@ -97,6 +97,15 @@ export const BeforeAfterViewer = forwardRef<BeforeAfterViewerHandle, BeforeAfter
     const afterImgRef = useRef<HTMLImageElement | null>(null);
     const [imagesReadyTick, setImagesReadyTick] = useState(0);
     const [dragging, setDragging] = useState(false);
+    const [isDesktop, setIsDesktop] = useState(false);
+
+    useEffect(() => {
+      const mql = window.matchMedia("(min-width: 768px)");
+      const update = () => setIsDesktop(mql.matches);
+      update();
+      mql.addEventListener("change", update);
+      return () => mql.removeEventListener("change", update);
+    }, []);
 
     const paintingRef = useRef(false);
     const lastPtRef = useRef<{ x: number; y: number } | null>(null);
@@ -183,7 +192,10 @@ export const BeforeAfterViewer = forwardRef<BeforeAfterViewerHandle, BeforeAfter
       clearMask();
     }, [originalUrl, clearMask]);
 
-    // Render canvases whenever params or loaded images change
+    const effectiveMode = brushModeActive ? "after" : viewMode;
+    const isDesktopSideBySide = isDesktop && effectiveMode === "split";
+
+    // Render canvases whenever params, loaded images, or layout mode change
     useEffect(() => {
       const origImg = originalImgRef.current;
       const afterImg = afterImgRef.current;
@@ -222,7 +234,7 @@ export const BeforeAfterViewer = forwardRef<BeforeAfterViewerHandle, BeforeAfter
       });
 
       return () => cancelAnimationFrame(raf);
-    }, [imagesReadyTick, postProcess, onHistogramUpdate, onMaskStrokeChange]);
+    }, [imagesReadyTick, postProcess, onHistogramUpdate, onMaskStrokeChange, isDesktopSideBySide]);
 
     const updateSplitFromClientX = useCallback(
       (clientX: number) => {
@@ -542,7 +554,6 @@ export const BeforeAfterViewer = forwardRef<BeforeAfterViewerHandle, BeforeAfter
       onFinishFaceEdit?.();
     };
 
-    const effectiveMode = brushModeActive ? "after" : viewMode;
     const invZoom = 1 / Math.max(0.5, zoom);
     const hairlinePx = `${Number((1.5 * invZoom).toFixed(2))}px`;
     const activeBorderPx = `${Number((2 * invZoom).toFixed(2))}px`;
@@ -567,26 +578,54 @@ export const BeforeAfterViewer = forwardRef<BeforeAfterViewerHandle, BeforeAfter
 
     return (
       <div
-        ref={containerRef}
-        className="relative inline-flex items-center justify-center max-w-full max-h-full select-none shadow-[0_24px_70px_rgba(0,0,0,0.75)] rounded-[4px] overflow-hidden ring-1 ring-white/10"
-        style={{
-          touchAction:
-            effectiveMode === "split" || brushModeActive || showFaceOverlay ? "none" : "none",
-          WebkitUserSelect: "none",
-        }}
+        className={
+          isDesktopSideBySide
+            ? "flex items-center justify-center gap-3 max-w-full max-h-full select-none"
+            : "inline-flex items-center justify-center max-w-full max-h-full select-none"
+        }
+        style={{ WebkitUserSelect: "none" }}
       >
-        {/* After (Processed) Layer — container-query sized to fit any mobile sheet detent & desktop cleanly */}
-        <canvas
-          ref={afterCanvasRef}
-          className="block max-w-[100cqw] max-h-[100cqh] w-auto h-auto object-contain"
-        />
+        {/* Desktop Side-by-Side: Left Original Panel */}
+        {isDesktopSideBySide && (
+          <div className="relative inline-flex items-center justify-center max-w-full max-h-full shadow-[0_24px_70px_rgba(0,0,0,0.75)] rounded-[4px] overflow-hidden ring-1 ring-white/10">
+            <canvas
+              ref={beforeCanvasRef}
+              className="block max-w-[calc(50cqw-10px)] max-h-[100cqh] w-auto h-auto object-contain"
+            />
+            <span className="pointer-events-none absolute top-2.5 left-2.5 rounded bg-black/70 backdrop-blur-md border border-white/15 px-2 py-0.5 font-mono-tech text-[10px] font-semibold uppercase tracking-wider text-[#E5E7EB]">
+              Gốc
+            </span>
+          </div>
+        )}
 
-        {/* Before (Original) Layer */}
-        <canvas
-          ref={beforeCanvasRef}
-          style={{ clipPath: showBeforeClip }}
-          className="absolute inset-0 w-full h-full object-contain pointer-events-none"
-        />
+        {/* Main / Right Processed Panel */}
+        <div
+          ref={containerRef}
+          className={`relative inline-flex items-center justify-center max-w-full max-h-full select-none shadow-[0_24px_70px_rgba(0,0,0,0.75)] rounded-[4px] overflow-hidden ${
+            isDesktopSideBySide ? "ring-1 ring-[#F5A623]/30" : "ring-1 ring-white/10"
+          }`}
+          style={{
+            touchAction:
+              effectiveMode === "split" || brushModeActive || showFaceOverlay ? "none" : "none",
+            WebkitUserSelect: "none",
+          }}
+        >
+          {/* After (Processed) Layer — container-query sized to fit any mobile sheet detent & desktop cleanly */}
+          <canvas
+            ref={afterCanvasRef}
+            className={`block ${
+              isDesktopSideBySide ? "max-w-[calc(50cqw-10px)]" : "max-w-[100cqw]"
+            } max-h-[100cqh] w-auto h-auto object-contain`}
+          />
+
+          {/* Before (Original) Layer — overlaid with clip-path on mobile or single-view modes */}
+          {!isDesktopSideBySide && (
+            <canvas
+              ref={beforeCanvasRef}
+              style={{ clipPath: showBeforeClip }}
+              className="absolute inset-0 w-full h-full object-contain pointer-events-none"
+            />
+          )}
 
         {/* Interactive Magic Brush Mask Canvas Overlay */}
         <canvas
@@ -1026,8 +1065,15 @@ export const BeforeAfterViewer = forwardRef<BeforeAfterViewerHandle, BeforeAfter
           </span>
         )}
 
-        {/* Corner Badges — ONLY shown in Split Compare mode, compact on Mobile */}
-        {!brushModeActive && effectiveMode === "split" && (
+        {/* Desktop Side-by-Side Badge on Processed Panel */}
+        {isDesktopSideBySide && (
+          <span className="pointer-events-none absolute top-2.5 left-2.5 rounded bg-[#0B0C0E]/80 backdrop-blur-md border border-[#F5A623]/50 px-2 py-0.5 font-mono-tech text-[10px] font-semibold uppercase tracking-wider text-[#F5A623]">
+            studio AI
+          </span>
+        )}
+
+        {/* Corner Badges — ONLY shown in Mobile Split Compare mode */}
+        {!isDesktopSideBySide && !brushModeActive && effectiveMode === "split" && (
           <>
             <span className="pointer-events-none absolute top-2 left-2 sm:top-2.5 sm:left-2.5 rounded bg-black/70 backdrop-blur-md border border-white/15 px-1.5 py-0.5 sm:px-2 font-mono-tech text-[8px] sm:text-[10px] font-semibold uppercase tracking-wider text-[#E5E7EB]">
               Gốc
@@ -1038,8 +1084,8 @@ export const BeforeAfterViewer = forwardRef<BeforeAfterViewerHandle, BeforeAfter
           </>
         )}
 
-        {/* Interactive Split Divider Handle */}
-        {!brushModeActive && effectiveMode === "split" && (
+        {/* Interactive Split Divider Handle (Mobile only) */}
+        {!isDesktopSideBySide && !brushModeActive && effectiveMode === "split" && (
           <div
             role="slider"
             tabIndex={0}
@@ -1069,6 +1115,7 @@ export const BeforeAfterViewer = forwardRef<BeforeAfterViewerHandle, BeforeAfter
             </div>
           </div>
         )}
+        </div>
       </div>
     );
   }

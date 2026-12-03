@@ -15,6 +15,11 @@ import type {
   ReviewFocusType,
   ServerPhotoItemDTO,
 } from "@/models/photo.model";
+import type {
+  DirectorAnalyzePayload,
+  DirectorAnalyzeResponseDTO,
+  DirectorCritiqueResponseDTO,
+} from "@/models/director.model";
 import type { ArtTemplate, CategoryType, FidelityLevel } from "@/models/template.model";
 
 const API_BASE =
@@ -246,6 +251,36 @@ export const apiClient = {
     formData.append("blur_type", params.blurType);
     formData.append("use_ai", String(params.useAi));
     return requestJson<DeblurResponseDTO>("/api/deblur", {
+      method: "POST",
+      body: formData,
+    });
+  },
+
+  async analyzeDirectorScene(params: {
+    image: File | Blob;
+    payload: DirectorAnalyzePayload;
+    filename?: string;
+  }): Promise<DirectorAnalyzeResponseDTO> {
+    const formData = new FormData();
+    formData.append("image", params.image, params.filename ?? "scene.jpg");
+    formData.append("payload", JSON.stringify(params.payload));
+    return requestJson<DirectorAnalyzeResponseDTO>("/api/director/analyze", {
+      method: "POST",
+      body: formData,
+    });
+  },
+
+  async critiqueDirectorShot(params: {
+    image: File | Blob;
+    planTitle?: string;
+    filename?: string;
+  }): Promise<DirectorCritiqueResponseDTO> {
+    const formData = new FormData();
+    formData.append("image", params.image, params.filename ?? "shot.jpg");
+    if (params.planTitle) {
+      formData.append("plan_title", params.planTitle);
+    }
+    return requestJson<DirectorCritiqueResponseDTO>("/api/director/critique", {
       method: "POST",
       body: formData,
     });

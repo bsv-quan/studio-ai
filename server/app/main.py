@@ -5,7 +5,7 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.staticfiles import StaticFiles
 
-from app.api.routes import background, batch, deblur, enhance, health, inpaint, retouch, review, templates
+from app.api.routes import background, batch, deblur, director, enhance, health, inpaint, retouch, review, templates
 from app.core.config import settings
 from app.core.database import AsyncSessionLocal, init_db
 from app.repositories.photo_repository import PhotoRepository
@@ -63,6 +63,7 @@ app.include_router(inpaint.router)
 app.include_router(retouch.router)
 app.include_router(background.router)
 app.include_router(deblur.router)
+app.include_router(director.router)
 
 
 @app.get("/")
