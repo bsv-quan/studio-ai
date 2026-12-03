@@ -14,7 +14,7 @@ class Settings:
     database_url: str = field(
         default_factory=lambda: os.getenv(
             "DATABASE_URL",
-            "postgresql+asyncpg://studio_user:studio_local_password@localhost:5439/photo_studio",
+            "postgresql+asyncpg://studio_user:studio_local_password@localhost:5432/photo_studio",
         )
     )
     openai_api_key: str = field(default_factory=lambda: os.getenv("OPENAI_API_KEY", "").strip())

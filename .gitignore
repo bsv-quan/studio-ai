@@ -21,5 +21,8 @@ server/storage/uploads/*
 server/storage/outputs/*
 !server/storage/outputs/.gitkeep
 
+# Logs
+logs/
+
 # OS
 .DS_Store
